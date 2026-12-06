@@ -1,200 +1,193 @@
 # 📱 **Chatty: A Realtime Chat App**
 
-Chatty is a modern realtime chat application built using **React**, **TailwindCSS**, **DaisyUI**, **Node.js**, **Express**, **MongoDB**, **Cloudinary**, and **Socket.io**.
-It supports instant messaging, multiple UI themes, image sharing, authentication, and more — all with a smooth and elegant interface.
+Chatty is a full-stack realtime chat application built with **React**, **TailwindCSS**, **DaisyUI**, **Zustand**, **Node.js**, **Express 5**, **MongoDB (Mongoose)**, **Cloudinary**, and **Socket.io**.
 
 ---
 
 ## 🚀 **Features**
 
-### 🔐 **Authentication**
-
-* User registration & login
-* Password hashing with bcrypt
-* JWT-based authentication
-* Protected API routes
+### 🔐 **Authentication & Security**
+* User registration, login, logout, and session persistence (`/api/auth/*`)
+* Password hashing with `bcryptjs`
+* JWT authentication via `httpOnly` cookies (with `Authorization: Bearer` header fallback)
+* Authenticated Socket.io handshakes (`io.use` JWT verification)
+* Configurable `COOKIE_SAME_SITE` and `CLIENT_URL` CORS origins
 
 ### 💬 **Realtime Messaging**
-
-* Instant messaging with **Socket.io**
-* Online/offline status tracking
-
-### 🎨 **Multiple Themes (DaisyUI + TailwindCSS)**
-
-* Full theme system powered by **DaisyUI**
-* Multiple built-in theme styles:
-
-  * Light
-  * Dark
-  * Cupcake
-  * Bumblebee
-  * Emerald
-  * Synthwave
-  * Corporate
-  * …and more
-* Smooth theme switching
-* Theme preference stored locally
+* Instant 1-to-1 messaging with **Socket.io**
+* Multi-tab / multi-device support via Socket.io user rooms
+* Live online/offline presence tracking
+* Realtime **typing indicators** (`typing` / `stopTyping`)
+* **Seen receipts** (`Sent` / `Seen`) and persistent **unread message counts**
 
 ### 🖼️ **Media Support**
+* Image attachments in chat & profile avatar uploads via **Cloudinary**
+* Client & server validation for image MIME types (`JPEG`, `PNG`, `WebP`, `GIF`) and max `5MB` size
+* Upload loading states and automatic preview rollback on failure
 
-* Upload and send images via **Cloudinary**
-* Optimized media URLs
-* Preview
-
-### 👥 **Users & Chats**
-
-* User search
-* One-to-one conversation
-* Timestamps & status
-
-### ✨ **Frontend (React + TailwindCSS + DaisyUI)**
-
-* Responsive and clean UI
-* DaisyUI component library (cards, buttons, chat-bubbles, themes, etc.)
-* Organized component structure
-* Local state management using Zustand
-
-### ⚙️ **Backend (Node.js + Express + MongoDB)**
-
-* REST API for auth, chat, users, messages
-* Socket.io server
-* Secure JWT auth
-* Cloudinary image handling
+### 🎨 **Frontend UI/UX & Themes**
+* Responsive mobile-first layout (full-width contacts list & full-width chat view with back navigation on mobile)
+* Contact search filter + "Show online only" toggle
+* 32 **DaisyUI** themes with live preview and `localStorage` persistence
+* Skeleton loaders, empty states, error retry controls, and toast notifications
 
 ---
 
 ## 🛠️ **Tech Stack**
 
-### **Frontend**
-
-* React
-* TailwindCSS
-* **DaisyUI**
-* Axios
-* React Router
-* Zustand 
-
-### **Backend**
-
-* Node.js
-* Express.js
-* MongoDB (Mongoose)
-* Socket.io
-* Cloudinary
-* JWT
-* Bcrypt
+- **Frontend:** React 19, Vite, TailwindCSS, DaisyUI, Zustand, Axios, React Router, Socket.io Client, Lucide React, React Hot Toast
+- **Backend:** Node.js, Express 5, MongoDB (Mongoose 9), Socket.io, Cloudinary, JWT, Bcryptjs, Cookie Parser, CORS, Dotenv
 
 ---
 
 ## 🚀 **Getting Started**
 
-Follow these instructions to set up the project locally.
-
 ### Prerequisites
-- Node.js (v18 or higher recommended)
-- MongoDB (Local instance or Atlas URI)
-- Cloudinary Account (for image storage)
+- Node.js (v18+ recommended)
+- MongoDB (Local instance or MongoDB Atlas URI)
+- Cloudinary Account (required for image & avatar uploads)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone [https://github.com/CodecAnuj/Chat-app.git](https://github.com/CodecAnuj/Chat-app.git)
+git clone https://github.com/CodecAnuj/Chat-app.git
 cd Chat-app
-````
-
-### 2. Backend Setup
-
-Navigate to the backend directory and install dependencies:
-
-```bash
-cd backend
-npm install
 ```
 
-Create a `.env` file in the `backend` directory with the following variables:
+### 2. Environment Configuration
+
+Copy the backend environment template and fill in your credentials:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Key variables in `backend/.env`:
 
 ```env
 PORT=5001
+NODE_ENV=development
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_super_secret_jwt_key
+CLIENT_URL=http://localhost:5173
+COOKIE_SAME_SITE=strict
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
-NODE_ENV=development
 ```
 
-Start the backend server:
+*(Optional)* If you run the frontend against a non-default backend URL, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` and `VITE_SOCKET_URL`.
 
+### 3. Install Dependencies & Run Locally
+
+**Backend (`http://localhost:5001`):**
 ```bash
+cd backend
+npm install
 npm run dev
 ```
 
-*The server should run on `http://localhost:5001`.*
-
-### 3. Frontend Setup
-
-Open a new terminal, navigate to the frontend directory, and install dependencies:
-
+**Frontend (`http://localhost:5173`):**
 ```bash
 cd frontend
 npm install
-```
-
-Start the frontend development server:
-
-```bash
 npm run dev
 ```
 
-*The frontend will launch (usually on `http://localhost:5173`) and automatically connect to the backend at `http://localhost:5001`.*
+*(Optional)* Seed sample users (all seeded accounts use password `123456`):
+```bash
+cd backend
+node src/seeds/user.seed.js
+```
 
------
+---
+
+## 📦 **Scripts**
+
+### Root
+- `npm run build` — Installs `backend` & `frontend` dependencies and builds `frontend/dist`
+- `npm start` — Starts the backend server (`backend/src/index.js`)
+
+### Backend (`backend/`)
+- `npm run dev` — Starts server with `nodemon`
+- `npm start` — Starts server with `node`
+
+### Frontend (`frontend/`)
+- `npm run dev` — Starts Vite dev server
+- `npm run build` — Builds production bundle to `frontend/dist`
+- `npm run lint` — Runs ESLint
+- `npm run preview` — Previews production build
+
+---
+
+## 🐳 **Docker (Local Container Testing)**
+
+Ensure `backend/.env` exists (copied from `backend/.env.example`) with `CLIENT_URL=http://localhost:5173`, then build and start both containers from the repository root:
+
+```bash
+docker compose up --build
+```
+
+- **Frontend (Nginx):** `http://localhost:5173`
+- **Backend API & Socket.io:** `http://localhost:5001` (`/api/health` for health checks)
+- Stop containers: `docker compose down`
+
+---
+
+## 🌐 **Deployment Notes**
+
+### Option A: Single-Service Deployment (e.g. Render / Railway)
+Backend automatically serves `frontend/dist` when `NODE_ENV=production`.
+1. **Build Command:** `npm run build`
+2. **Start Command:** `npm start`
+3. **Health Check Path:** `/api/health`
+4. **Env Vars:** Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your deployed app URL), `COOKIE_SAME_SITE=strict`, and Cloudinary keys.
+
+### Option B: Split Hosting (e.g. Vercel Frontend + Render Backend)
+1. In **Backend**, set `CLIENT_URL` to your frontend URL (supports comma-separated origins) and `COOKIE_SAME_SITE=none` (required for cross-origin HTTPS cookies).
+2. In **Frontend**, set `VITE_API_URL=https://your-backend-url/api` and `VITE_SOCKET_URL=https://your-backend-url`.
+
+---
 
 ## 📂 **Project Structure**
 
 ```text
 Chat-app/
 ├── backend/
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
 │   ├── src/
-│   │   ├── controllers/   # Auth and Message logic
-│   │   ├── lib/           # DB, Socket, Cloudinary configs
-│   │   ├── middleware/    # Auth protection middleware
+│   │   ├── controllers/   # Auth and Message controllers
+│   │   ├── lib/           # DB, Socket.io, Cloudinary, cookie/CORS utils
+│   │   ├── middleware/    # JWT protectRoute middleware
 │   │   ├── models/        # Mongoose User and Message schemas
-│   │   ├── routes/        # API routes
-│   │   └── index.js       # Server entry point
+│   │   ├── routes/        # /api/auth and /api/messages routes
+│   │   ├── seeds/         # Idempotent user seed script
+│   │   └── index.js       # Express + HTTP server entry point
 │   └── package.json
 │
 ├── frontend/
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── src/
-│   │   ├── components/    # Reusable UI components (Navbar, Sidebar, etc.)
-│   │   ├── lib/           # Axios setup and utilities
-│   │   ├── pages/         # Full pages (Home, Login, Profile, etc.)
-│   │   ├── store/         # Zustand state stores
-│   │   └── App.jsx        # Main application component
+│   │   ├── components/    # Chat, Sidebar, Navbar, Input, Skeletons
+│   │   ├── constants/     # DaisyUI theme list
+│   │   ├── lib/           # Axios setup, image & error helpers
+│   │   ├── pages/         # Home, Login, SignUp, Profile, Settings
+│   │   ├── store/         # Zustand stores (Auth, Chat, Theme)
+│   │   └── App.jsx        # Router & app shell
 │   └── package.json
+├── .dockerignore
+├── docker-compose.yml
+├── package.json
 └── README.md
 ```
 
------
-
-## 🤝 **Contributing**
-
-Contributions are welcome\! Please fork the repository and submit a pull request for any improvements.
-
-1.  Fork the Project
-2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the Branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
-
------
+---
 
 ## 👨‍💻 Author
 
-**Anuj Tiwari**
-
-  - GitHub: [@CodecAnuj](https://github.com/CodecAnuj)
-
------
-
-Made with ❤️ by **Anuj Tiwari**
+**Anuj Tiwari** — GitHub: [@CodecAnuj](https://github.com/CodecAnuj)
