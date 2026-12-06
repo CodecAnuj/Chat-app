@@ -143,8 +143,11 @@ export const updateProfile = async (
     res.status(200).json(updatedUser);
   } catch (error) {
     const err = error as HttpError;
-    console.log("Error in updateProfile controller", err.message);
     const status = err.statusCode || 500;
+    console.error("Error in updateProfile controller:", {
+      status,
+      message: err.message,
+    });
     res.status(status).json({
       message: err.statusCode ? err.message : "Internal Server Error",
     });

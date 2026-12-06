@@ -179,8 +179,11 @@ export const sendMessage = async (
     res.status(201).json(newMessage);
   } catch (error) {
     const err = error as HttpError;
-    console.log("Error in sendMessage controller", err.message);
     const status = err.statusCode || 500;
+    console.error("Error in sendMessage controller:", {
+      status,
+      message: err.message,
+    });
     res.status(status).json({
       message: err.statusCode ? err.message : "Internal Server Error",
     });
