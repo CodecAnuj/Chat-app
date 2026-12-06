@@ -1,46 +1,36 @@
 import { useChatStore } from "../store/useChatStore";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import ChatHeader from "./ChatHeader";
 import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
 import { useAuthStore } from "../store/useAuthStore";
 import { formatMessageTime } from "../lib/utils.js";
-import { useRef } from "react";
+import { Check, CheckCheck, MessageSquare, RefreshCw } from "lucide-react";
 
 const ChatContainer = () => {
   const {
     messages,
     getMessages,
     isMessagesLoading,
+    messagesError,
     selectedUser,
-    subscribeToMessages,
-    unsubscribeFromMessages,
+    typingUsers,
   } = useChatStore();
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
 
+  const isSelectedUserTyping = typingUsers.includes(selectedUser._id);
 
   useEffect(() => {
     getMessages(selectedUser._id);
-
-    subscribeToMessages();
-
-    return () => unsubscribeFromMessages();
-  }, [
-    selectedUser._id,
-    getMessages,
-    subscribeToMessages,
-    unsubscribeFromMessages,
-  ]);
+  }, [selectedUser._id, getMessages]);
 
   useEffect(() => {
-    if (messageEndRef.current && messages) {
+    if (messageEndRef.current) {
       messageEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages]);
-
-
+  }, [messages, isSelectedUserTyping]);
 
   if (isMessagesLoading) {
     return (
@@ -53,47 +43,106 @@ const ChatContainer = () => {
   }
 
   return (
-    <div className="flex flex-col flex-1 overflow-auto">
+    <div className="flex flex-col flex-1 overflow-hidden">
       <ChatHeader />
 
       <div className="flex-1 p-4 space-y-4 overflow-y-auto">
-        {messages.map((message) => (
-          <div
-            key={message._id}
-            className={`chat ${
-              message.senderId === authUser._id ? "chat-end" : "chat-start"
-            }`}
-            ref={messageEndRef}
-          >
+        {messagesError && messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
+            <p className="text-sm text-error">{messagesError}</p>
+            <button
+              type="button"
+              onClick={() => getMessages(selectedUser._id)}
+              className="btn btn-sm btn-outline gap-2"
+            >
+              <RefreshCw className="size-4" />
+              Retry
+            </button>
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full gap-2 text-center text-base-content/60">
+            <MessageSquare className="size-10 opacity-40" />
+            <p className="font-medium">No messages yet</p>
+            <p className="text-sm">
+              Say hello to start chatting with {selectedUser.fullName}
+            </p>
+          </div>
+        ) : (
+          messages.map((message) => {
+            const isOwnMessage = message.senderId === authUser?._id;
+            return (
+              <div
+                key={message._id}
+                className={`chat ${isOwnMessage ? "chat-end" : "chat-start"}`}
+              >
+                <div className="chat-image avatar">
+                  <div className="border rounded-full size-10">
+                    <img
+                      src={
+                        isOwnMessage
+                          ? authUser?.profilePic || "/avatar.png"
+                          : selectedUser.profilePic || "/avatar.png"
+                      }
+                      alt={
+                        isOwnMessage
+                          ? authUser?.fullName || "Your avatar"
+                          : selectedUser.fullName
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="mb-1 chat-header">
+                  <time className="ml-1 text-xs opacity-50">
+                    {formatMessageTime(message.createdAt)}
+                  </time>
+                </div>
+                <div className="flex flex-col chat-bubble">
+                  {message.image && (
+                    <img
+                      src={message.image}
+                      alt="Attachment"
+                      className="sm:max-w-[200px] rounded-md mb-2"
+                    />
+                  )}
+                  {message.text && <p className="break-words">{message.text}</p>}
+                </div>
+                {isOwnMessage && (
+                  <div className="chat-footer opacity-60 flex items-center gap-1 mt-0.5 text-[11px]">
+                    {message.seen ? (
+                      <>
+                        <CheckCheck className="size-3.5 text-info" />
+                        <span>Seen</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="size-3.5" />
+                        <span>Sent</span>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+
+        {isSelectedUserTyping && (
+          <div className="chat chat-start">
             <div className="chat-image avatar">
               <div className="border rounded-full size-10">
                 <img
-                  src={
-                    message.senderId === authUser._id
-                      ? authUser.profilePic || "/avatar.png"
-                      : selectedUser.profilePic || "/avatar.png"
-                  }
-                  alt="profile pic"
+                  src={selectedUser.profilePic || "/avatar.png"}
+                  alt={selectedUser.fullName}
                 />
               </div>
             </div>
-            <div className="mb-1 chat-header">
-              <time className="ml-1 text-xs opacity-50">
-                {formatMessageTime(message.createdAt)}
-              </time>
-            </div>
-            <div className="flex flex-col chat-bubble">
-              {message.image && (
-                <img
-                  src={message.image}
-                  alt="Attachment"
-                  className="sm:max-w-[200px] rounded-md mb-2"
-                />
-              )}
-              {message.text && <p>{message.text}</p>}
+            <div className="chat-bubble text-sm opacity-75">
+              <span className="loading loading-dots loading-sm" />
             </div>
           </div>
-        ))}
+        )}
+
+        <div ref={messageEndRef} />
       </div>
 
       <MessageInput />

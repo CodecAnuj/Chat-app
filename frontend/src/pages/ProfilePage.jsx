@@ -1,14 +1,23 @@
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import { Camera, Mail, User } from "lucide-react";
+import toast from "react-hot-toast";
+import { validateImageFile } from "../lib/utils.js";
 
 const ProfilePage = () => {
   const { authUser, isUpdatingProfile, updateProfile } = useAuthStore();
   const [selectedImg, setSelectedImg] = useState(null);
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const input = e.target;
+    const file = input.files?.[0];
+    const { valid, error } = validateImageFile(file);
+
+    if (!valid) {
+      if (error) toast.error(error);
+      input.value = "";
+      return;
+    }
 
     const reader = new FileReader();
 
@@ -17,7 +26,16 @@ const ProfilePage = () => {
     reader.onload = async () => {
       const base64Image = reader.result;
       setSelectedImg(base64Image);
-      await updateProfile({ profilePic: base64Image });
+      const ok = await updateProfile({ profilePic: base64Image });
+      if (!ok) {
+        setSelectedImg(null);
+      }
+      input.value = "";
+    };
+
+    reader.onerror = () => {
+      toast.error("Failed to read selected image");
+      input.value = "";
     };
   };
 
@@ -35,7 +53,7 @@ const ProfilePage = () => {
           <div className="flex flex-col items-center gap-4">
             <div className="relative">
               <img
-                src={selectedImg || authUser.profilePic || "/avatar.png"}
+                src={selectedImg || authUser?.profilePic || "/avatar.png"}
                 alt="Profile"
                 className="object-cover border-4 rounded-full size-32 "
               />
@@ -96,7 +114,7 @@ const ProfilePage = () => {
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between py-2 border-b border-zinc-700">
                 <span>Member Since</span>
-                <span>{authUser.createdAt?.split("T")[0]}</span>
+                <span>{authUser?.createdAt?.split("T")[0] || "—"}</span>
               </div>
               <div className="flex items-center justify-between py-2">
                 <span>Account Status</span>
