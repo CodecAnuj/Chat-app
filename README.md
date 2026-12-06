@@ -35,8 +35,8 @@ Chatty is a full-stack realtime chat application built with **React**, **Tailwin
 
 ## 🛠️ **Tech Stack**
 
-- **Frontend:** React 19, Vite, TailwindCSS, DaisyUI, Zustand, Axios, React Router, Socket.io Client, Lucide React, React Hot Toast
-- **Backend:** Node.js, Express 5, MongoDB (Mongoose 9), Socket.io, Cloudinary, JWT, Bcryptjs, Cookie Parser, CORS, Dotenv
+- **Frontend:** React 19, TypeScript, Vite, TailwindCSS, DaisyUI, Zustand, Axios, React Router, Socket.io Client, Lucide React, React Hot Toast
+- **Backend:** Node.js, TypeScript, Express 5, MongoDB (Mongoose 9), Socket.io, Cloudinary, JWT, Bcryptjs, Cookie Parser, CORS, Dotenv
 
 ---
 
@@ -97,7 +97,7 @@ npm run dev
 *(Optional)* Seed sample users (all seeded accounts use password `123456`):
 ```bash
 cd backend
-node src/seeds/user.seed.js
+npm run seed
 ```
 
 ---
@@ -105,17 +105,21 @@ node src/seeds/user.seed.js
 ## 📦 **Scripts**
 
 ### Root
-- `npm run build` — Installs `backend` & `frontend` dependencies and builds `frontend/dist`
-- `npm start` — Starts the backend server (`backend/src/index.js`)
+- `npm run build` — Installs dependencies and builds both `backend/dist` and `frontend/dist`
+- `npm start` — Starts the compiled backend server (`node backend/dist/index.js`)
 
 ### Backend (`backend/`)
-- `npm run dev` — Starts server with `nodemon`
-- `npm start` — Starts server with `node`
+- `npm run dev` — Starts TypeScript server with `tsx watch`
+- `npm run build` — Compiles TypeScript (`src/` -> `dist/`)
+- `npm start` — Runs compiled server (`node dist/index.js`)
+- `npm run typecheck` — Runs `tsc --noEmit`
+- `npm run seed` — Runs `src/seeds/user.seed.ts` via `tsx`
 
 ### Frontend (`frontend/`)
 - `npm run dev` — Starts Vite dev server
-- `npm run build` — Builds production bundle to `frontend/dist`
+- `npm run build` — Runs `tsc --noEmit` and builds production bundle to `frontend/dist`
 - `npm run lint` — Runs ESLint
+- `npm run typecheck` — Runs `tsc --noEmit`
 - `npm run preview` — Previews production build
 
 ---
@@ -157,6 +161,7 @@ Chat-app/
 │   ├── .dockerignore
 │   ├── .env.example
 │   ├── Dockerfile
+│   ├── tsconfig.json
 │   ├── src/
 │   │   ├── controllers/   # Auth and Message controllers
 │   │   ├── lib/           # DB, Socket.io, Cloudinary, cookie/CORS utils
@@ -164,7 +169,8 @@ Chat-app/
 │   │   ├── models/        # Mongoose User and Message schemas
 │   │   ├── routes/        # /api/auth and /api/messages routes
 │   │   ├── seeds/         # Idempotent user seed script
-│   │   └── index.js       # Express + HTTP server entry point
+│   │   ├── types/         # Shared backend TypeScript declarations
+│   │   └── index.ts       # Express + HTTP server entry point
 │   └── package.json
 │
 ├── frontend/
@@ -172,13 +178,15 @@ Chat-app/
 │   ├── .env.example
 │   ├── Dockerfile
 │   ├── nginx.conf
+│   ├── tsconfig.json
 │   ├── src/
 │   │   ├── components/    # Chat, Sidebar, Navbar, Input, Skeletons
 │   │   ├── constants/     # DaisyUI theme list
 │   │   ├── lib/           # Axios setup, image & error helpers
 │   │   ├── pages/         # Home, Login, SignUp, Profile, Settings
 │   │   ├── store/         # Zustand stores (Auth, Chat, Theme)
-│   │   └── App.jsx        # Router & app shell
+│   │   ├── types/         # Shared frontend TypeScript types
+│   │   └── App.tsx        # Router & app shell
 │   └── package.json
 ├── .dockerignore
 ├── docker-compose.yml
